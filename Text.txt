@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Abstimmung Toiletten Gestaltung</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f4f6f8;
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    max-width: 800px;
+    margin: auto;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.question {
+    background: #eee;
+    padding: 10px;
+    margin-top: 15px;
+    border-radius: 8px;
+}
+
+button {
+    padding: 12px;
+    margin-top: 20px;
+    font-size: 16px;
+}
+
+.results {
+    font-weight: bold;
+    margin-top: 5px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>
+Abstimmung für Toiletten Gestaltung der Freiherr-Vom-Stein Schule Immenhausen
+</h1>
+
+<form id="form">
+
+<div class="question">
+Frage 1: Wie findet ihr die Toiletten Situation?<br>
+<input type="radio" name="q1" value="gut"> Gut<br>
+<input type="radio" name="q1" value="schlecht"> Schlecht
+<div class="results" id="r1"></div>
+</div>
+
+<div class="question">
+Frage 2: Was ändern?<br>
+<input type="radio" name="q2" value="ja"> Ja<br>
+<input type="radio" name="q2" value="nein"> Nein
+<div class="results" id="r2"></div>
+</div>
+
+<div class="question">
+Frage 3: Projekt Tage?<br>
+<input type="radio" name="q3" value="ja"> Ja<br>
+<input type="radio" name="q3" value="nein"> Nein
+<div class="results" id="r3"></div>
+</div>
+
+<div class="question">
+Frage 4: Automatische Spülung?<br>
+<input type="radio" name="q4" value="ja"> Ja<br>
+<input type="radio" name="q4" value="nein"> Nein
+<div class="results" id="r4"></div>
+</div>
+
+<div class="question">
+Frage 5: Automatische Lufterfrischer?<br>
+<input type="radio" name="q5" value="ja"> Ja<br>
+<input type="radio" name="q5" value="nein"> Nein
+<div class="results" id="r5"></div>
+</div>
+
+<div class="question">
+Frage 6: Automatische Seifenspender?<br>
+<input type="radio" name="q6" value="ja"> Ja<br>
+<input type="radio" name="q6" value="nein"> Nein
+<div class="results" id="r6"></div>
+</div>
+
+<div class="question">
+Frage 7: Neue Kabinen?<br>
+<input type="radio" name="q7" value="ja"> Ja<br>
+<input type="radio" name="q7" value="nein"> Nein
+<div class="results" id="r7"></div>
+</div>
+
+<div class="question">
+Frage 8: Vorschläge:<br>
+<textarea id="suggestion"></textarea>
+</div>
+
+<button type="button" onclick="vote()">Abstimmen</button>
+
+</form>
+
+<h3>Vorschläge:</h3>
+<ul id="suggestions"></ul>
+
+</div>
+
+
+<!-- Firebase -->
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+
+import {
+getFirestore,
+doc,
+updateDoc,
+onSnapshot,
+setDoc
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+
+// DEINE FIREBASE DATEN HIER EINTRAGEN
+const firebaseConfig = {
+
+apiKey: "DEIN_API_KEY",
+
+authDomain: "DEIN_AUTH_DOMAIN",
+
+projectId: "DEIN_PROJECT_ID",
+
+};
+
+
+const app = initializeApp(firebaseConfig);
+
+const db = getFirestore(app);
+
+const ref = doc(db,"survey","data");
+
+
+// Live Update
+onSnapshot(ref,(docSnap)=>{
+
+if(docSnap.exists()){
+
+let d = docSnap.data();
+
+r1.innerHTML="Gut: "+d.q1_gut+" | Schlecht: "+d.q1_schlecht;
+
+for(let i=2;i<=7;i++){
+
+document.getElementById("r"+i).innerHTML=
+
+"Ja: "+d["q"+i+"_ja"]+" | Nein: "+d["q"+i+"_nein"];
+
+}
+
+let list=document.getElementById("suggestions");
+
+list.innerHTML="";
+
+d.suggestions.forEach(s=>{
+
+let li=document.createElement("li");
+
+li.innerText=s;
+
+list.appendChild(li);
+
+});
+
+}
+
+});
+
+
+// Abstimmen
+window.vote = async function(){
+
+let updates={};
+
+for(let i=1;i<=7;i++){
+
+let sel=document.querySelector('input[name="q'+i+'"]:checked');
+
+if(sel){
+
+let field="q"+i+"_"+sel.value;
+
+updates[field]=increment(1);
+
+}
+
+}
+
+let text=document.getElementById("suggestion").value;
+
+if(text){
+
+updates["suggestions"]=arrayUnion(text);
+
+}
+
+await updateDoc(ref,updates);
+
+alert("Danke fürs Abstimmen!");
+
+}
+
+import {
+
+increment,
+
+arrayUnion
+
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+</script>
+
+</body>
+</html>
